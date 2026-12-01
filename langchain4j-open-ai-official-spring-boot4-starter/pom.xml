@@ -12,6 +12,7 @@
     </parent>
     <artifactId>langchain4j-open-ai-official-spring-boot4-starter</artifactId>
     <name>LangChain4j Spring Boot 4 starter for OpenAI Official</name>
+    <description>Spring Boot 4 starter for the LangChain4j OpenAI integration based on the official OpenAI Java SDK: configures OpenAI models from application properties</description>
 
     <dependencyManagement>
         <dependencies>

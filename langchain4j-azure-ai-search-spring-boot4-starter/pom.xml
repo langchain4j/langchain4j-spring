@@ -12,6 +12,7 @@
     </parent>
     <artifactId>langchain4j-azure-ai-search-spring-boot4-starter</artifactId>
     <name>LangChain4j Spring Boot 4 starter for Azure AI Search</name>
+    <description>Spring Boot 4 starter for the LangChain4j Azure AI Search integration: configures an Azure AI Search embedding store and content retriever from application properties</description>
     <packaging>jar</packaging>
 
     <dependencyManagement>

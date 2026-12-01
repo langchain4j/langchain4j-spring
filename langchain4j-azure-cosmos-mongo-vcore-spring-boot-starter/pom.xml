@@ -12,6 +12,7 @@
 
     <artifactId>langchain4j-azure-cosmos-mongo-vcore-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Azure Cosmos DB Mongo vCore</name>
+    <description>Spring Boot 3 starter for the LangChain4j Azure Cosmos DB for MongoDB vCore integration: configures its embedding store from application properties (deprecated: use langchain4j-azure-documentdb-spring-boot-starter)</description>
     <packaging>jar</packaging>
 
     <dependencies>

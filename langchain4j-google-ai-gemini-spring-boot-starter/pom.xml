@@ -13,6 +13,7 @@
 
     <artifactId>langchain4j-google-ai-gemini-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Google AI Gemini</name>
+    <description>Spring Boot 3 starter for the LangChain4j Google AI Gemini integration: configures Google AI Gemini models from application properties</description>
     <packaging>jar</packaging>
 
     <dependencies>

@@ -12,6 +12,7 @@
 
     <artifactId>langchain4j-elasticsearch-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Elasticsearch</name>
+    <description>Spring Boot 3 starter for the LangChain4j Elasticsearch integration: configures an Elasticsearch embedding store from application properties</description>
     <packaging>jar</packaging>
 
     <properties>

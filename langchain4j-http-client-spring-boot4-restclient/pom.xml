@@ -12,6 +12,7 @@
     </parent>
     <artifactId>langchain4j-http-client-spring-boot4-restclient</artifactId>
     <name>LangChain4j :: HTTP Client :: Spring Boot 4 RestClient</name>
+    <description>HTTP client for LangChain4j on Spring Boot 4, based on Spring's RestClient, and WebClient for non-blocking calls</description>
 
     <dependencyManagement>
         <dependencies>

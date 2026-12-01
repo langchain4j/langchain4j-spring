@@ -12,6 +12,7 @@
 
     <artifactId>langchain4j-spring-boot-tests</artifactId>
     <name>LangChain4j Spring Boot Tests</name>
+    <description>Shared tests for the LangChain4j embedding store starters on Spring Boot 3, used to build this project (not needed in applications)</description>
     <packaging>jar</packaging>
 
     <dependencies>

@@ -11,6 +11,7 @@
     </parent>
     <artifactId>langchain4j-azure-cosmos-nosql-spring-boot4-starter</artifactId>
     <name>LangChain4j Spring Boot 4 starter for Azure Cosmos DB NoSQL</name>
+    <description>Spring Boot 4 starter for the LangChain4j Azure Cosmos DB for NoSQL integration: configures an Azure Cosmos DB for NoSQL embedding store from application properties</description>
     <packaging>jar</packaging>
 
     <dependencyManagement>

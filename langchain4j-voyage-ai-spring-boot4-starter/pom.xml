@@ -12,6 +12,7 @@
     </parent>
     <artifactId>langchain4j-voyage-ai-spring-boot4-starter</artifactId>
     <name>LangChain4j Spring Boot 4 starter for Voyage AI</name>
+    <description>Spring Boot 4 starter for the LangChain4j Voyage AI integration: configures Voyage AI embedding and scoring models from application properties</description>
 
     <properties>
         <skipVoyageITs>false</skipVoyageITs>

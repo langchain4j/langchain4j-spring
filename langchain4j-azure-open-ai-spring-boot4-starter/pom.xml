@@ -25,6 +25,7 @@
 
     <artifactId>langchain4j-azure-open-ai-spring-boot4-starter</artifactId>
     <name>LangChain4j Spring Boot 4 starter for Azure OpenAI</name>
+    <description>Spring Boot 4 starter for the LangChain4j Azure OpenAI integration: configures Azure OpenAI models from application properties</description>
     <packaging>jar</packaging>
 
     <dependencies>

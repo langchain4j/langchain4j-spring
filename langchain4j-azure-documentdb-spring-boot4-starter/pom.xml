@@ -12,6 +12,7 @@
 
     <artifactId>langchain4j-azure-documentdb-spring-boot4-starter</artifactId>
     <name>LangChain4j Spring Boot 4 starter for Azure DocumentDB</name>
+    <description>Spring Boot 4 starter for the LangChain4j Azure DocumentDB integration: configures an Azure DocumentDB embedding store from application properties</description>
     <packaging>jar</packaging>
 
     <dependencyManagement>

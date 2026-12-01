@@ -12,6 +12,7 @@
     </parent>
     <artifactId>langchain4j-spring-boot4-starter</artifactId>
     <name>Spring Boot 4 starter for LangChain4j</name>
+    <description>Spring Boot 4 starter for LangChain4j: declare AI Services as Spring beans with @AiService, wired with your model, chat memory, tool and content retriever beans</description>
 
     <dependencyManagement>
         <dependencies>

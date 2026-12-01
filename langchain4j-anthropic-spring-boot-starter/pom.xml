@@ -13,6 +13,7 @@
 
     <artifactId>langchain4j-anthropic-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Anthropic</name>
+    <description>Spring Boot 3 starter for the LangChain4j Anthropic integration: configures Anthropic chat models from application properties</description>
 
     <dependencies>
 
