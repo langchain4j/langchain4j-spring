@@ -1,0 +1,57 @@
+{
+  "properties": [
+    {
+      "name": "langchain4j.infinispan.embedding-store.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to enable the Infinispan embedding store auto-configuration.",
+      "defaultValue": true
+    },
+    {
+      "name": "langchain4j.infinispan.host",
+      "defaultValue": "localhost"
+    },
+    {
+      "name": "langchain4j.infinispan.port",
+      "defaultValue": 11222
+    },
+    {
+      "name": "langchain4j.infinispan.embedding-store.cache-name",
+      "defaultValue": "langchain4j-cache"
+    },
+    {
+      "name": "langchain4j.infinispan.embedding-store.distance",
+      "defaultValue": 3
+    },
+    {
+      "name": "langchain4j.infinispan.embedding-store.similarity",
+      "defaultValue": "COSINE"
+    },
+    {
+      "name": "langchain4j.infinispan.embedding-store.create-cache",
+      "defaultValue": true
+    },
+    {
+      "name": "langchain4j.infinispan.embedding-store.register-schema",
+      "defaultValue": true
+    },
+    {
+      "name": "langchain4j.infinispan.embedding-store.text-field-annotation",
+      "defaultValue": "@Basic(projectable=true)"
+    },
+    {
+      "name": "langchain4j.infinispan.embedding-store.package-name",
+      "defaultValue": "dev.langchain4j"
+    }
+  ],
+  "hints": [
+    {
+      "name": "langchain4j.infinispan.embedding-store.similarity",
+      "values": [
+        {"value": "COSINE"},
+        {"value": "L2"},
+        {"value": "INNER_PRODUCT"},
+        {"value": "MAX_INNER_PRODUCT"}
+      ]
+    }
+  ]
+}
