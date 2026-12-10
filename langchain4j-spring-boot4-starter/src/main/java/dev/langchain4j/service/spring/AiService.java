@@ -12,6 +12,8 @@ import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolProvider;
+import dev.langchain4j.service.tool.policy.ToolCallApprover;
+import dev.langchain4j.service.tool.policy.ToolCallPolicy;
 import org.springframework.stereotype.Service;
 
 import java.lang.annotation.Retention;
@@ -50,6 +52,8 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
  * - {@link #toolProvider()}
  * - {@link #toolExecutionErrorHandler()}
  * - {@link #toolArgumentsErrorHandler()}
+ * - {@link #toolCallPolicy()}
+ * - {@link #toolCallApprover()}
  * - {@link #tools()}
  * </pre>
  * Property placeholders (e.g., {@code "${my-app.chat-model-bean}"}) are also supported for these attributes.
@@ -141,6 +145,34 @@ public @interface AiService {
      * that should be used by this AI Service.
      */
     String toolArgumentsErrorHandler() default "";
+
+    /**
+     * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
+     * this attribute specifies the name of a {@link ToolCallPolicy} bean (or a property placeholder
+     * such as {@code "${my-app.tool-call-policy-bean}"}) that should be used by this AI Service.
+     * <p>
+     * A tool call policy can make a call of a tool need approval, so an invocation of this AI Service can suspend:
+     * the AI Service then needs a {@link ChatMemory} (or a {@link ChatMemoryProvider}) and its methods must be able to
+     * return a suspension (see {@link dev.langchain4j.service.Result}).
+     * <p>
+     * Only the {@link AiServiceWiringMode#EXPLICIT} wiring mode wires a tool call policy: in the
+     * {@link AiServiceWiringMode#AUTOMATIC} wiring mode every AI Service of the application would get it, and an AI
+     * Service that cannot suspend would fail to be built.
+     */
+    String toolCallPolicy() default "";
+
+    /**
+     * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
+     * this attribute specifies the name of a {@link ToolCallApprover} bean (or a property placeholder
+     * such as {@code "${my-app.tool-call-approver-bean}"}) that should be used by this AI Service.
+     * <p>
+     * The approver decides about the calls that must be approved before a person is asked, so an invocation of this AI
+     * Service can suspend: see {@link #toolCallPolicy()} for what such an AI Service needs.
+     * <p>
+     * Only the {@link AiServiceWiringMode#EXPLICIT} wiring mode wires a tool call approver: in the
+     * {@link AiServiceWiringMode#AUTOMATIC} wiring mode every AI Service of the application would get it.
+     */
+    String toolCallApprover() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},

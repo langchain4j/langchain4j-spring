@@ -1,7 +1,6 @@
 package dev.langchain4j.service.spring;
 
 import dev.langchain4j.agent.tool.Tool;
-import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.memory.ChatMemory;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.model.chat.ChatModel;
@@ -10,18 +9,20 @@ import dev.langchain4j.model.moderation.ModerationModel;
 import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.tool.AiServiceTool;
 import dev.langchain4j.service.tool.DefaultToolExecutor;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
-import dev.langchain4j.service.tool.ToolExecutor;
 import dev.langchain4j.service.tool.ToolProvider;
+import dev.langchain4j.service.tool.policy.ToolCallApprover;
+import dev.langchain4j.service.tool.policy.ToolCallPolicy;
 import org.springframework.beans.factory.FactoryBean;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Stream;
 
 import static dev.langchain4j.agent.tool.ToolSpecifications.toolSpecificationFrom;
 import static dev.langchain4j.internal.Utils.isNullOrEmpty;
@@ -41,6 +42,8 @@ class AiServiceFactory implements FactoryBean<Object> {
     private ToolProvider toolProvider;
     private ToolExecutionErrorHandler toolExecutionErrorHandler;
     private ToolArgumentsErrorHandler toolArgumentsErrorHandler;
+    private ToolCallPolicy toolCallPolicy;
+    private ToolCallApprover toolCallApprover;
     private List<Object> tools;
 
     public AiServiceFactory(Class<Object> aiServiceClass) {
@@ -85,6 +88,14 @@ class AiServiceFactory implements FactoryBean<Object> {
 
     public void setToolArgumentsErrorHandler(ToolArgumentsErrorHandler toolArgumentsErrorHandler) {
         this.toolArgumentsErrorHandler = toolArgumentsErrorHandler;
+    }
+
+    public void setToolCallPolicy(ToolCallPolicy toolCallPolicy) {
+        this.toolCallPolicy = toolCallPolicy;
+    }
+
+    public void setToolCallApprover(ToolCallApprover toolCallApprover) {
+        this.toolCallApprover = toolCallApprover;
     }
 
     public void setTools(List<Object> tools) {
@@ -134,6 +145,14 @@ class AiServiceFactory implements FactoryBean<Object> {
             builder = builder.toolArgumentsErrorHandler(toolArgumentsErrorHandler);
         }
 
+        if (toolCallPolicy != null) {
+            builder = builder.toolCallPolicy(toolCallPolicy);
+        }
+
+        if (toolCallApprover != null) {
+            builder = builder.toolCallApprover(toolCallApprover);
+        }
+
         if (!isNullOrEmpty(tools)) {
             for (Object tool : tools) {
                 if (isAopProxy(tool)) {
@@ -168,22 +187,37 @@ class AiServiceFactory implements FactoryBean<Object> {
      * Instead, a FactoryBean should implement DisposableBean and delegate any such close call to the underlying object.
      */
 
-    private Map<ToolSpecification, ToolExecutor> aopEnhancedTools(Object enhancedTool) {
-        Map<ToolSpecification, ToolExecutor> toolExecutors = new HashMap<>();
+    private List<AiServiceTool> aopEnhancedTools(Object enhancedTool) {
+        List<AiServiceTool> tools = new ArrayList<>();
         Class<?> originalToolClass = ultimateTargetClass(enhancedTool);
         for (Method originalToolMethod : originalToolClass.getDeclaredMethods()) {
-            if (originalToolMethod.isAnnotationPresent(Tool.class)) {
-                Arrays.stream(enhancedTool.getClass().getDeclaredMethods())
-                        // TODO match by complete method signature, not only by name (there can be multiple methods with the same name)
-                        .filter(m -> m.getName().equals(originalToolMethod.getName()))
-                        .findFirst()
-                        .ifPresent(enhancedToolMethod -> {
-                            ToolSpecification toolSpecification = toolSpecificationFrom(originalToolMethod);
-                            ToolExecutor executor = new DefaultToolExecutor(enhancedTool, originalToolMethod, enhancedToolMethod);
-                            toolExecutors.put(toolSpecification, executor);
-                        });
+            Tool toolAnnotation = originalToolMethod.getAnnotation(Tool.class);
+            if (toolAnnotation == null) {
+                continue;
             }
+            Method enhancedToolMethod = invocableMethod(originalToolMethod, enhancedTool.getClass());
+            if (enhancedToolMethod == null) {
+                continue;
+            }
+            tools.add(AiServiceTool.builder()
+                    .toolSpecification(toolSpecificationFrom(originalToolMethod))
+                    .toolExecutor(new DefaultToolExecutor(enhancedTool, originalToolMethod, enhancedToolMethod))
+                    .returnBehavior(toolAnnotation.returnBehavior())
+                    .build());
         }
-        return toolExecutors;
+        return tools;
+    }
+
+    /**
+     * Finds the method of the proxy that overrides the given method of the original class: the one with the same name
+     * and the same parameter types, because the proxy can have several methods with the same name (overloads), and
+     * each of them can be a tool of its own.
+     */
+    private static Method invocableMethod(Method originalMethod, Class<?> proxyClass) {
+        return Stream.concat(Arrays.stream(proxyClass.getMethods()), Arrays.stream(proxyClass.getDeclaredMethods()))
+                .filter(proxyMethod -> proxyMethod.getName().equals(originalMethod.getName()))
+                .filter(proxyMethod -> Arrays.equals(proxyMethod.getParameterTypes(), originalMethod.getParameterTypes()))
+                .findFirst()
+                .orElse(null);
     }
 }

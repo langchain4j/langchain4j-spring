@@ -222,6 +222,24 @@ public class AiServicesAutoConfig implements ApplicationEventPublisherAware {
                         propertyValues
                 );
 
+                addExplicitOnlyBeanReference(
+                        beanFactory,
+                        aiServiceClass,
+                        aiServiceAnnotation,
+                        aiServiceAnnotation.toolCallPolicy(),
+                        "toolCallPolicy",
+                        propertyValues
+                );
+
+                addExplicitOnlyBeanReference(
+                        beanFactory,
+                        aiServiceClass,
+                        aiServiceAnnotation,
+                        aiServiceAnnotation.toolCallApprover(),
+                        "toolCallApprover",
+                        propertyValues
+                );
+
                 if (aiServiceAnnotation.wiringMode() == EXPLICIT) {
                     List<String> resolvedTools = new ArrayList<>();
                     for (String toolBeanName : aiServiceAnnotation.tools()) {
@@ -281,6 +299,34 @@ public class AiServicesAutoConfig implements ApplicationEventPublisherAware {
             }
         } else {
             throw illegalArgument("Unknown wiring mode: " + aiServiceAnnotation.wiringMode());
+        }
+    }
+
+    /**
+     * Adds a bean reference for a component that only the {@link AiServiceWiringMode#EXPLICIT} wiring mode wires:
+     * a tool call policy or a tool call approver. Such a component can make an invocation suspend, which changes what
+     * every method of the AI Service must be able to return, so wiring it into every AI Service (as the
+     * {@link AiServiceWiringMode#AUTOMATIC} wiring mode does) would break the AI Services that cannot suspend: asking
+     * for it in the automatic wiring mode is a configuration error instead of a silent surprise.
+     */
+    private static void addExplicitOnlyBeanReference(ConfigurableListableBeanFactory beanFactory,
+                                                     Class<?> aiServiceClass,
+                                                     AiService aiServiceAnnotation,
+                                                     String customBeanName,
+                                                     String attributeName,
+                                                     MutablePropertyValues propertyValues) {
+        if (aiServiceAnnotation.wiringMode() == EXPLICIT) {
+            String resolvedBeanName = resolve(beanFactory, customBeanName, aiServiceClass, attributeName);
+            if (isNotNullOrBlank(resolvedBeanName)) {
+                propertyValues.add(attributeName, new RuntimeBeanReference(resolvedBeanName));
+            }
+        } else if (isNotNullOrBlank(customBeanName)) {
+            throw illegalConfiguration(
+                    "The '%s' attribute of the @AiService annotation on %s requires the %s wiring mode:"
+                            + " with the %s wiring mode it would be wired into every AI Service of the application,"
+                            + " and an AI Service that cannot suspend an invocation would fail to be built."
+                            + " Use @AiService(wiringMode = %s, %s = \"<beanName>\") to wire it into this AI Service only.",
+                    attributeName, aiServiceClass.getName(), EXPLICIT, AUTOMATIC, EXPLICIT, attributeName);
         }
     }
 
