@@ -12,7 +12,6 @@ import org.infinispan.testcontainers.InfinispanContainer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.context.ApplicationContext;
 
 class InfinispanEmbeddingStoreAutoConfigurationIT extends EmbeddingStoreAutoConfigurationIT {
 
@@ -52,16 +51,12 @@ class InfinispanEmbeddingStoreAutoConfigurationIT extends EmbeddingStoreAutoConf
                 "langchain4j.infinispan.port=" + infinispan.getMappedPort(11222),
                 "langchain4j.infinispan.username=admin",
                 "langchain4j.infinispan.password=secret",
-                "langchain4j.infinispan.cache-name=" + cacheName
+                "langchain4j.infinispan.embedding-store.cache-name=" + cacheName
         };
     }
 
     @Override
     protected String dimensionPropertyKey() {
-        return "langchain4j.infinispan.dimension";
-    }
-
-    @Override
-    protected void awaitUntilPersisted(ApplicationContext context) {
+        return "langchain4j.infinispan.embedding-store.dimension";
     }
 }
