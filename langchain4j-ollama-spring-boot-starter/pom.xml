@@ -13,6 +13,7 @@
 
     <artifactId>langchain4j-ollama-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Ollama</name>
+    <description>Spring Boot 3 starter for the LangChain4j Ollama integration: configures Ollama models from application properties</description>
 
     <properties>
         <skipOllamaITs>false</skipOllamaITs>

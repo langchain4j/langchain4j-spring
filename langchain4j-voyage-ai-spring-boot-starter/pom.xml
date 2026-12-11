@@ -13,6 +13,7 @@
 
     <artifactId>langchain4j-voyage-ai-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Voyage AI</name>
+    <description>Spring Boot 3 starter for the LangChain4j Voyage AI integration: configures Voyage AI embedding and scoring models from application properties</description>
 
     <properties>
         <skipVoyageITs>false</skipVoyageITs>

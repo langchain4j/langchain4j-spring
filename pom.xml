@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <name>langchain4j-spring parent POM</name>
-    <description>Parent POM for langchain4j-spring submodules</description>
+    <description>${project.name}</description>
     <url>https://github.com/langchain4j/langchain4j-spring/tree/main</url>
 
     <modules>

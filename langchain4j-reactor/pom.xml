@@ -13,6 +13,7 @@
 
     <artifactId>langchain4j-reactor</artifactId>
     <name>LangChain4j integration with Project Reactor</name>
+    <description>Project Reactor support for LangChain4j: AI Service methods can return Flux and Mono</description>
 
     <dependencies>
 

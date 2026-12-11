@@ -13,6 +13,7 @@
 
     <artifactId>langchain4j-mistral-ai-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for MistralAI</name>
+    <description>Spring Boot 3 starter for the LangChain4j Mistral AI integration: configures Mistral AI models from application properties</description>
 
     <dependencies>
 

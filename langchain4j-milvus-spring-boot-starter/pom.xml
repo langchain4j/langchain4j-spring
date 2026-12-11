@@ -12,6 +12,7 @@
 
     <artifactId>langchain4j-milvus-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Milvus</name>
+    <description>Spring Boot 3 starter for the LangChain4j Milvus integration: configures a Milvus embedding store from application properties</description>
     <packaging>jar</packaging>
 
     <dependencies>

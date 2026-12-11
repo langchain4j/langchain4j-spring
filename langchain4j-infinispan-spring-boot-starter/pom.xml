@@ -12,6 +12,7 @@
 
     <artifactId>langchain4j-infinispan-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Infinispan</name>
+    <description>Spring Boot 3 starter for the LangChain4j Infinispan integration: configures an Infinispan embedding store from application properties</description>
     <packaging>jar</packaging>
 
     <properties>

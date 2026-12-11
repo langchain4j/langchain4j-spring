@@ -13,6 +13,7 @@
 
     <artifactId>langchain4j-http-client-spring-restclient</artifactId>
     <name>LangChain4j :: HTTP Client :: Spring RestClient</name>
+    <description>HTTP client for LangChain4j on Spring Boot 3, based on Spring's RestClient, and WebClient for non-blocking calls</description>
 
     <dependencies>
 
