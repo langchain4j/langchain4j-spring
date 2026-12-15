@@ -1,5 +1,6 @@
 package dev.langchain4j.service.spring.mode.automatic.withAopProxiedTools;
 
+import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ToolExecutionResultMessage;
 import dev.langchain4j.model.chat.ChatModel;
@@ -9,10 +10,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
+import static dev.langchain4j.service.spring.mode.automatic.withAopProxiedTools.AopProxiedGenericTools.CUSTOMER;
 import static dev.langchain4j.service.spring.mode.automatic.withAopProxiedTools.AopProxiedTools.FOUND_BY_NUMBER_AS_INT;
 import static dev.langchain4j.service.spring.mode.automatic.withAopProxiedTools.AopProxiedTools.FOUND_BY_NUMBER_AS_STRING;
 import static dev.langchain4j.service.spring.mode.automatic.withAopProxiedTools.AopProxiedTools.ORDER_STATUS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.type;
 
 /**
  * A bean with {@code @Tool} methods can be proxied by an application's aspect. The AI Service must then keep everything
@@ -83,6 +86,61 @@ class AopProxiedToolsTest {
                     // and the bean ran the two overloads, not one of them twice
                     assertThat(context.getBean(AopProxiedTools.class).invokedMethods())
                             .containsExactlyInAnyOrder("findOrder(String)", "findOrder(int)");
+                });
+    }
+
+    @Test
+    void should_expose_a_proxied_tool_that_implements_a_generic_interface_once() {
+
+        MockChatModel chatModel = modelThatFindsCustomer();
+
+        assertProxiedGenericToolWorks(chatModel, contextRunnerWith(chatModel));
+    }
+
+    @Test
+    void should_expose_a_tool_proxied_by_a_JDK_proxy_of_a_generic_interface_with_its_own_parameters() {
+
+        MockChatModel chatModel = modelThatFindsCustomer();
+
+        // a JDK proxy implements the interfaces of the bean, so it declares findCustomer(Object), not findCustomer(String)
+        assertProxiedGenericToolWorks(
+                chatModel, contextRunnerWith(chatModel).withPropertyValues("spring.aop.proxy-target-class=false"));
+    }
+
+    private static MockChatModel modelThatFindsCustomer() {
+        return MockChatModel.thatResponds(
+                AiMessage.from(MockChatModel.toolCall("findCustomer", "{\"customerId\":\"7\"}")),
+                AiMessage.from("Customer 7 is Alice."));
+    }
+
+    private static void assertProxiedGenericToolWorks(MockChatModel chatModel, ApplicationContextRunner contextRunner) {
+        contextRunner
+                .withUserConfiguration(AopProxiedToolsApplication.class)
+                .run(context -> {
+
+                    // given
+                    assertThat(context).hasNotFailed();
+                    AopProxiedToolsAiService aiService = context.getBean(AopProxiedToolsAiService.class);
+
+                    // when
+                    String answer = aiService.chat("Who is customer 7?");
+
+                    // then the model got the tool once, with the parameter of the method, not of its bridge method
+                    assertThat(answer).isEqualTo("Customer 7 is Alice.");
+                    assertThat(chatModel.requests().get(0).toolSpecifications())
+                            .filteredOn(toolSpecification -> toolSpecification.name().equals("findCustomer"))
+                            .singleElement()
+                            .extracting(ToolSpecification::parameters)
+                            .satisfies(parameters -> assertThat(parameters.properties()).containsOnlyKeys("customerId"));
+
+                    // and the tool ran, through the aspect
+                    assertThat(chatModel.requests().get(1).messages())
+                            .last(type(ToolExecutionResultMessage.class))
+                            .satisfies(message -> assertThat(message.text()).isEqualTo(CUSTOMER));
+                    assertThat(context.getBean(ObservingAspect.class).observedMethods())
+                            .singleElement()
+                            .asString()
+                            .contains("findCustomer");
                 });
     }
 }

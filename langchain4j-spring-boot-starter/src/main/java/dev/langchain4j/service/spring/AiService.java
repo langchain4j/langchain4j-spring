@@ -1,5 +1,6 @@
 package dev.langchain4j.service.spring;
 
+import dev.langchain4j.Experimental;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.memory.ChatMemory;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
@@ -9,6 +10,7 @@ import dev.langchain4j.model.moderation.ModerationModel;
 import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.Result;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolProvider;
@@ -152,13 +154,20 @@ public @interface AiService {
      * such as {@code "${my-app.tool-call-policy-bean}"}) that should be used by this AI Service.
      * <p>
      * A tool call policy can make a call of a tool need approval, so an invocation of this AI Service can suspend:
-     * the AI Service then needs a {@link ChatMemory} (or a {@link ChatMemoryProvider}) and its methods must be able to
-     * return a suspension (see {@link dev.langchain4j.service.Result}).
+     * the AI Service then needs a {@link ChatMemory} (or a {@link ChatMemoryProvider}), its methods must be able to
+     * return a suspension (see {@link Result}), and it needs a method that resumes a suspended
+     * invocation, such as {@code Result<String> resume(ToolApprovalResponse response)}. Building the AI Service fails
+     * with a message that names what is missing.
+     * <p>
+     * The policy applies to this AI Service only. Another AI Service with the same tools runs them without this
+     * policy: mark a tool with {@code @Tool(requiresApproval = true)} when every call of it must be approved, in every
+     * AI Service.
      * <p>
      * Only the {@link AiServiceWiringMode#EXPLICIT} wiring mode wires a tool call policy: in the
      * {@link AiServiceWiringMode#AUTOMATIC} wiring mode every AI Service of the application would get it, and an AI
      * Service that cannot suspend would fail to be built.
      */
+    @Experimental
     String toolCallPolicy() default "";
 
     /**
@@ -172,6 +181,7 @@ public @interface AiService {
      * Only the {@link AiServiceWiringMode#EXPLICIT} wiring mode wires a tool call approver: in the
      * {@link AiServiceWiringMode#AUTOMATIC} wiring mode every AI Service of the application would get it.
      */
+    @Experimental
     String toolCallApprover() default "";
 
     /**

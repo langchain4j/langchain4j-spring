@@ -22,7 +22,6 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Stream;
 
 import static dev.langchain4j.agent.tool.ToolSpecifications.toolSpecificationFrom;
 import static dev.langchain4j.internal.Utils.isNullOrEmpty;
@@ -192,8 +191,8 @@ class AiServiceFactory implements FactoryBean<Object> {
         Class<?> originalToolClass = ultimateTargetClass(enhancedTool);
         for (Method originalToolMethod : originalToolClass.getDeclaredMethods()) {
             Tool toolAnnotation = originalToolMethod.getAnnotation(Tool.class);
-            if (toolAnnotation == null) {
-                continue;
+            if (toolAnnotation == null || originalToolMethod.isBridge()) {
+                continue; // the compiler copies the annotation to the bridge method of a generic method
             }
             Method enhancedToolMethod = invocableMethod(originalToolMethod, enhancedTool.getClass());
             if (enhancedToolMethod == null) {
@@ -209,15 +208,40 @@ class AiServiceFactory implements FactoryBean<Object> {
     }
 
     /**
-     * Finds the method of the proxy that overrides the given method of the original class: the one with the same name
-     * and the same parameter types, because the proxy can have several methods with the same name (overloads), and
-     * each of them can be a tool of its own.
+     * Finds the method of the proxy that the given method of the original class is called through: the one with the
+     * same name and the same parameter types, because the proxy can have several methods with the same name
+     * (overloads), and each of them can be a tool of its own. A proxy that implements a generic interface declares the
+     * method with the erased parameter types instead (for example {@code Object}), which accept the original ones.
+     * Only the methods that the proxy declares itself are called through the proxy: a method that it cannot override,
+     * such as a final one, would run without the advice of the proxy.
      */
     private static Method invocableMethod(Method originalMethod, Class<?> proxyClass) {
-        return Stream.concat(Arrays.stream(proxyClass.getMethods()), Arrays.stream(proxyClass.getDeclaredMethods()))
-                .filter(proxyMethod -> proxyMethod.getName().equals(originalMethod.getName()))
-                .filter(proxyMethod -> Arrays.equals(proxyMethod.getParameterTypes(), originalMethod.getParameterTypes()))
-                .findFirst()
-                .orElse(null);
+        Method compatibleMethod = null;
+        for (Method proxyMethod : proxyClass.getDeclaredMethods()) {
+            if (proxyMethod.isBridge() || !proxyMethod.getName().equals(originalMethod.getName())) {
+                continue;
+            }
+            if (Arrays.equals(proxyMethod.getParameterTypes(), originalMethod.getParameterTypes())) {
+                return proxyMethod;
+            }
+            if (compatibleMethod == null && acceptsArgumentsOf(proxyMethod, originalMethod)) {
+                compatibleMethod = proxyMethod;
+            }
+        }
+        return compatibleMethod;
+    }
+
+    private static boolean acceptsArgumentsOf(Method proxyMethod, Method originalMethod) {
+        Class<?>[] proxyParameterTypes = proxyMethod.getParameterTypes();
+        Class<?>[] originalParameterTypes = originalMethod.getParameterTypes();
+        if (proxyParameterTypes.length != originalParameterTypes.length) {
+            return false;
+        }
+        for (int i = 0; i < proxyParameterTypes.length; i++) {
+            if (!proxyParameterTypes[i].isAssignableFrom(originalParameterTypes[i])) {
+                return false;
+            }
+        }
+        return true;
     }
 }
