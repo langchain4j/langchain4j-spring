@@ -42,12 +42,12 @@ class AiServiceFactory implements FactoryBean<Object> {
     private ContentRetriever contentRetriever;
     private RetrievalAugmentor retrievalAugmentor;
     private ModerationModel moderationModel;
+    private List<Object> tools;
     private ToolProvider toolProvider;
     private ToolExecutionErrorHandler toolExecutionErrorHandler;
     private ToolArgumentsErrorHandler toolArgumentsErrorHandler;
     private ToolCallPolicy toolCallPolicy;
     private ToolCallApprover toolCallApprover;
-    private List<Object> tools;
 
     public AiServiceFactory(Class<Object> aiServiceClass) {
         this.aiServiceClass = aiServiceClass;
@@ -81,6 +81,10 @@ class AiServiceFactory implements FactoryBean<Object> {
         this.moderationModel = moderationModel;
     }
 
+    public void setTools(List<Object> tools) {
+        this.tools = tools;
+    }
+
     public void setToolProvider(ToolProvider toolProvider) {
         this.toolProvider = toolProvider;
     }
@@ -99,10 +103,6 @@ class AiServiceFactory implements FactoryBean<Object> {
 
     public void setToolCallApprover(ToolCallApprover toolCallApprover) {
         this.toolCallApprover = toolCallApprover;
-    }
-
-    public void setTools(List<Object> tools) {
-        this.tools = tools;
     }
 
     @Override
@@ -136,6 +136,16 @@ class AiServiceFactory implements FactoryBean<Object> {
             builder = builder.moderationModel(moderationModel);
         }
 
+        if (!isNullOrEmpty(tools)) {
+            for (Object tool : tools) {
+                if (isAopProxy(tool)) {
+                    builder = builder.tools(aopEnhancedTools(tool));
+                } else {
+                    builder = builder.tools(tool);
+                }
+            }
+        }
+
         if (toolProvider != null) {
             builder = builder.toolProvider(toolProvider);
         }
@@ -154,16 +164,6 @@ class AiServiceFactory implements FactoryBean<Object> {
 
         if (toolCallApprover != null) {
             builder = builder.toolCallApprover(toolCallApprover);
-        }
-
-        if (!isNullOrEmpty(tools)) {
-            for (Object tool : tools) {
-                if (isAopProxy(tool)) {
-                    builder = builder.tools(aopEnhancedTools(tool));
-                } else {
-                    builder = builder.tools(tool);
-                }
-            }
         }
 
         return builder.build();

@@ -129,6 +129,15 @@ public @interface AiService {
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
+     * this attribute specifies the names of beans containing methods annotated with {@link Tool} that should be used by this AI Service.
+     * Each element can be a bean name, a comma-separated list of bean names,
+     * or a property placeholder (such as {@code "${my-app.tool-beans}"}) that resolves to either of them
+     * (e.g., {@code my-app.tool-beans=bookingTools,weatherTools}).
+     */
+    String[] tools() default {};
+
+    /**
+     * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
      * this attribute specifies the name of a {@link ToolProvider} bean (or a property placeholder)
      * that should be used by this AI Service.
      */
@@ -183,13 +192,4 @@ public @interface AiService {
      */
     @Experimental
     String toolCallApprover() default "";
-
-    /**
-     * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the names of beans containing methods annotated with {@link Tool} that should be used by this AI Service.
-     * Each element can be a bean name, a comma-separated list of bean names,
-     * or a property placeholder (such as {@code "${my-app.tool-beans}"}) that resolves to either of them
-     * (e.g., {@code my-app.tool-beans=bookingTools,weatherTools}).
-     */
-    String[] tools() default {};
 }

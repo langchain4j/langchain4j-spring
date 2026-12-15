@@ -186,6 +186,26 @@ public class AiServicesAutoConfig implements ApplicationEventPublisherAware {
                         propertyValues
                 );
 
+                if (aiServiceAnnotation.wiringMode() == EXPLICIT) {
+                    List<String> resolvedTools = new ArrayList<>();
+                    for (String toolBeanName : aiServiceAnnotation.tools()) {
+                        String resolved = resolve(beanFactory, toolBeanName, aiServiceClass, "tools");
+                        if (isNotNullOrBlank(resolved)) {
+                            for (String singleBeanName : resolved.split(",")) {
+                                String trimmed = singleBeanName.trim();
+                                if (isNotNullOrBlank(trimmed)) {
+                                    resolvedTools.add(trimmed);
+                                }
+                            }
+                        }
+                    }
+                    propertyValues.add("tools", toManagedList(resolvedTools));
+                } else if (aiServiceAnnotation.wiringMode() == AUTOMATIC) {
+                    propertyValues.add("tools", toManagedList(toolBeanNames));
+                } else {
+                    throw illegalArgument("Unknown wiring mode: " + aiServiceAnnotation.wiringMode());
+                }
+
                 addBeanReference(
                         beanFactory,
                         aiServiceClass,
@@ -239,26 +259,6 @@ public class AiServicesAutoConfig implements ApplicationEventPublisherAware {
                         "toolCallApprover",
                         propertyValues
                 );
-
-                if (aiServiceAnnotation.wiringMode() == EXPLICIT) {
-                    List<String> resolvedTools = new ArrayList<>();
-                    for (String toolBeanName : aiServiceAnnotation.tools()) {
-                        String resolved = resolve(beanFactory, toolBeanName, aiServiceClass, "tools");
-                        if (isNotNullOrBlank(resolved)) {
-                            for (String singleBeanName : resolved.split(",")) {
-                                String trimmed = singleBeanName.trim();
-                                if (isNotNullOrBlank(trimmed)) {
-                                    resolvedTools.add(trimmed);
-                                }
-                            }
-                        }
-                    }
-                    propertyValues.add("tools", toManagedList(resolvedTools));
-                } else if (aiServiceAnnotation.wiringMode() == AUTOMATIC) {
-                    propertyValues.add("tools", toManagedList(toolBeanNames));
-                } else {
-                    throw illegalArgument("Unknown wiring mode: " + aiServiceAnnotation.wiringMode());
-                }
 
                 BeanDefinitionRegistry registry = (BeanDefinitionRegistry) beanFactory;
                 registry.removeBeanDefinition(aiService);
