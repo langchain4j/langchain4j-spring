@@ -7,12 +7,13 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-spring</artifactId>
-        <version>1.21.0-beta31-SNAPSHOT</version>
+        <version>1.26.0-beta36-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>langchain4j-voyage-ai-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Voyage AI</name>
+    <description>Spring Boot 3 starter for the LangChain4j Voyage AI integration: configures Voyage AI embedding and scoring models from application properties</description>
 
     <properties>
         <skipVoyageITs>false</skipVoyageITs>

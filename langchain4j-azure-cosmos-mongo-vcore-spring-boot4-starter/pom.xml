@@ -6,12 +6,13 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-spring</artifactId>
-        <version>1.21.0-beta31-SNAPSHOT</version>
+        <version>1.26.0-beta36-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>langchain4j-azure-cosmos-mongo-vcore-spring-boot4-starter</artifactId>
     <name>LangChain4j Spring Boot 4 starter for Azure Cosmos DB Mongo vCore</name>
+    <description>Spring Boot 4 starter for the LangChain4j Azure Cosmos DB for MongoDB vCore integration: configures its embedding store from application properties (deprecated: use langchain4j-azure-documentdb-spring-boot4-starter)</description>
     <packaging>jar</packaging>
 
     <dependencyManagement>

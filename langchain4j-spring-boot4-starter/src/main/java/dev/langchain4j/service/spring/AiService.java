@@ -46,10 +46,17 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
  * - {@link #chatMemoryProvider()}
  * - {@link #contentRetriever()}
  * - {@link #retrievalAugmentor()}
+ * - {@link #moderationModel()}
  * - {@link #toolProvider()}
  * - {@link #toolExecutionErrorHandler()}
  * - {@link #toolArgumentsErrorHandler()}
+ * - {@link #tools()}
  * </pre>
+ * Property placeholders (e.g., {@code "${my-app.chat-model-bean}"}) are also supported for these attributes.
+ * A placeholder must resolve to a bean name (e.g., {@code "openAiChatModel"}),
+ * not to the name of an LLM model (e.g., {@code "gpt-4o-mini"}).
+ * A placeholder that resolves to an empty value is treated as if the attribute was not set.
+ * <p>
  * See more information about AI Services <a href="https://docs.langchain4j.dev/tutorials/ai-services">here</a>
  * and in the Javadoc of {@link AiServices}.
  *
@@ -67,62 +74,70 @@ public @interface AiService {
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link ChatModel} bean that should be used by this AI Service.
+     * this attribute specifies the name of a {@link ChatModel} bean (or a property placeholder
+     * such as {@code "${my-app.chat-model-bean}"}) that should be used by this AI Service.
      */
     String chatModel() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link StreamingChatModel} bean that should be used by this AI Service.
+     * this attribute specifies the name of a {@link StreamingChatModel} bean (or a property placeholder
+     * such as {@code "${my-app.streaming-chat-model-bean}"}) that should be used by this AI Service.
      */
     String streamingChatModel() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link ChatMemory} bean that should be used by this AI Service.
+     * this attribute specifies the name of a {@link ChatMemory} bean (or a property placeholder)
+     * that should be used by this AI Service.
      */
     String chatMemory() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link ChatMemoryProvider} bean that should be used by this AI Service.
+     * this attribute specifies the name of a {@link ChatMemoryProvider} bean (or a property placeholder)
+     * that should be used by this AI Service.
      */
     String chatMemoryProvider() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link ContentRetriever} bean that should be used by this AI Service.
+     * this attribute specifies the name of a {@link ContentRetriever} bean (or a property placeholder)
+     * that should be used by this AI Service.
      */
     String contentRetriever() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link RetrievalAugmentor} bean that should be used by this AI Service.
+     * this attribute specifies the name of a {@link RetrievalAugmentor} bean (or a property placeholder)
+     * that should be used by this AI Service.
      */
     String retrievalAugmentor() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link ModerationModel} bean that should be used by this AI Service.
+     * this attribute specifies the name of a {@link ModerationModel} bean (or a property placeholder)
+     * that should be used by this AI Service.
      */
     String moderationModel() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link ToolProvider} bean that should be used by this AI Service.
+     * this attribute specifies the name of a {@link ToolProvider} bean (or a property placeholder)
+     * that should be used by this AI Service.
      */
     String toolProvider() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link ToolExecutionErrorHandler} bean
+     * this attribute specifies the name of a {@link ToolExecutionErrorHandler} bean (or a property placeholder)
      * that should be used by this AI Service.
      */
     String toolExecutionErrorHandler() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
-     * this attribute specifies the name of a {@link ToolArgumentsErrorHandler} bean
+     * this attribute specifies the name of a {@link ToolArgumentsErrorHandler} bean (or a property placeholder)
      * that should be used by this AI Service.
      */
     String toolArgumentsErrorHandler() default "";
@@ -130,6 +145,9 @@ public @interface AiService {
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
      * this attribute specifies the names of beans containing methods annotated with {@link Tool} that should be used by this AI Service.
+     * Each element can be a bean name, a comma-separated list of bean names,
+     * or a property placeholder (such as {@code "${my-app.tool-beans}"}) that resolves to either of them
+     * (e.g., {@code my-app.tool-beans=bookingTools,weatherTools}).
      */
     String[] tools() default {};
 }

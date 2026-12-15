@@ -6,11 +6,12 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-spring</artifactId>
-        <version>1.21.0-beta31-SNAPSHOT</version>
+        <version>1.26.0-beta36-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>langchain4j-spring-boot4-tests</artifactId>
     <name>LangChain4j Spring Boot 4 Tests</name>
+    <description>Shared tests for the LangChain4j embedding store starters on Spring Boot 4, used to build this project (not needed in applications)</description>
     <packaging>jar</packaging>
 
     <dependencyManagement>
@@ -52,7 +53,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>3.4.2</version>
+                <version>3.5.1</version>
                 <executions>
                     <execution>
                         <goals>

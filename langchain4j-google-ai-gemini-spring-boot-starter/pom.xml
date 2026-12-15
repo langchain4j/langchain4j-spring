@@ -7,12 +7,13 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-spring</artifactId>
-        <version>1.21.0-beta31-SNAPSHOT</version>
+        <version>1.26.0-beta36-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>langchain4j-google-ai-gemini-spring-boot-starter</artifactId>
     <name>LangChain4j Spring Boot starter for Google AI Gemini</name>
+    <description>Spring Boot 3 starter for the LangChain4j Google AI Gemini integration: configures Google AI Gemini models from application properties</description>
     <packaging>jar</packaging>
 
     <dependencies>
