@@ -30,6 +30,7 @@ Both variants need Java 17 or newer, and are released together with the same ver
 | `langchain4j-ollama` | Ollama models |
 | `langchain4j-open-ai` | OpenAI models (properties `langchain4j.open-ai.*`) |
 | `langchain4j-open-ai-official` | OpenAI models, using the official OpenAI Java SDK (properties `langchain4j.open-ai-official.*`) |
+| `langchain4j-typesafe` | TypeSafe decision models (properties `langchain4j.typesafe.*`) |
 | `langchain4j-vertex-ai-gemini` | Google Vertex AI Gemini models |
 | `langchain4j-voyage-ai` | Voyage AI embedding and scoring models |
 | `langchain4j-azure-ai-search` | Azure AI Search embedding store and content retriever |
