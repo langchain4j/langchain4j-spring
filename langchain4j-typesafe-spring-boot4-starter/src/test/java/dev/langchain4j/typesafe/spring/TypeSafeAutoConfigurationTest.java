@@ -3,6 +3,9 @@ package dev.langchain4j.typesafe.spring;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
+import dev.langchain4j.http.client.HttpClientBuilder;
+import dev.langchain4j.http.client.spring.restclient.SpringRestClient;
+import dev.langchain4j.http.client.spring.restclient.SpringRestClientBuilder;
 import dev.langchain4j.model.decision.DecisionModel;
 import dev.langchain4j.model.decision.listener.DecisionModelListener;
 import dev.langchain4j.model.decision.request.DecisionRequest;
@@ -147,6 +150,39 @@ class TypeSafeAutoConfigurationTest {
                     assertThat(context).hasSingleBean(TypeSafeDecisionModel.class);
                     assertThat(context).hasBean("otherDecisionModel");
                 });
+    }
+
+    @Test
+    void should_use_its_own_http_client_builder_when_other_models_have_theirs() {
+        WireMock.stubFor(post(urlEqualTo(SYSTEM_ONE_PATH)).willReturn(okJson(SYSTEM_ONE_RESPONSE)));
+
+        contextRunner
+                .withPropertyValues(
+                        "langchain4j.typesafe.decision-model.base-url=" + baseUrl,
+                        "langchain4j.typesafe.decision-model.model-name=jev-latest")
+                .withBean("openAiChatModelHttpClientBuilder", HttpClientBuilder.class, SpringRestClient::builder)
+                .withBean("openAiEmbeddingModelHttpClientBuilder", HttpClientBuilder.class, SpringRestClient::builder)
+                .run(context -> {
+                    assertThat(context.getBean("typeSafeDecisionModelHttpClientBuilder"))
+                            .isNotSameAs(context.getBean("openAiChatModelHttpClientBuilder"))
+                            .isNotSameAs(context.getBean("openAiEmbeddingModelHttpClientBuilder"));
+
+                    context.getBean(DecisionModel.class).decide(DECISION_REQUEST);
+
+                    WireMock.verify(postRequestedFor(urlEqualTo(SYSTEM_ONE_PATH)));
+                });
+    }
+
+    @Test
+    void should_use_http_client_builder_defined_by_the_application() {
+        SpringRestClientBuilder applicationHttpClientBuilder = SpringRestClient.builder();
+
+        contextRunner
+                .withPropertyValues("langchain4j.typesafe.decision-model.api-key=test-api-key")
+                .withBean("typeSafeDecisionModelHttpClientBuilder", HttpClientBuilder.class,
+                        () -> applicationHttpClientBuilder)
+                .run(context -> assertThat(context.getBean("typeSafeDecisionModelHttpClientBuilder"))
+                        .isSameAs(applicationHttpClientBuilder));
     }
 
     @Test
