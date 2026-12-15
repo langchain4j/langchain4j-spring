@@ -16,6 +16,8 @@ import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolProvider;
 import dev.langchain4j.service.tool.policy.ToolCallApprover;
 import dev.langchain4j.service.tool.policy.ToolCallPolicy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.FactoryBean;
 
 import java.lang.reflect.Method;
@@ -29,6 +31,8 @@ import static org.springframework.aop.framework.AopProxyUtils.ultimateTargetClas
 import static org.springframework.aop.support.AopUtils.isAopProxy;
 
 class AiServiceFactory implements FactoryBean<Object> {
+
+    private static final Logger log = LoggerFactory.getLogger(AiServiceFactory.class);
 
     private final Class<Object> aiServiceClass;
     private ChatModel chatModel;
@@ -196,6 +200,10 @@ class AiServiceFactory implements FactoryBean<Object> {
             }
             Method enhancedToolMethod = invocableMethod(originalToolMethod, enhancedTool.getClass());
             if (enhancedToolMethod == null) {
+                log.warn("@Tool method {}.{} is skipped: the Spring proxy of the bean does not override it (for example, "
+                                + "because it is final), so it would run without the advice of the proxy. To use it as a tool, "
+                                + "make it non-final (and, for a JDK dynamic proxy, declare it in an interface of the bean).",
+                        originalToolClass.getName(), originalToolMethod.getName());
                 continue;
             }
             tools.add(AiServiceTool.builder()
