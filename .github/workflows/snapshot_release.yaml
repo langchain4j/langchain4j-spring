@@ -20,11 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: snapshot
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up JDK 21
-        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
           server-id: central
           server-username: MAVEN_CENTRAL_USERNAME
@@ -74,9 +74,12 @@ jobs:
               ;;
           esac
 
+      # Maven 3.10+ only sends the 'central' server credentials to repo.maven.apache.org (the origin of the
+      # built-in 'central' repository). credentialScope=id matches them by server id, as Maven 3.9 did, so
+      # deploys to central.sonatype.com keep their credentials.
       - name: snapshot_release
         if: steps.snapshot-check.outputs.proceed == 'true' && steps.core-check.outputs.proceed == 'true'
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-        run: ./mvnw -B -U --fail-at-end -DskipTests -DskipITs clean deploy
+        run: ./mvnw -B -U --fail-at-end -DskipTests -DskipITs -Dmaven.repository.credentialScope=id clean deploy

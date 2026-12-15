@@ -7,12 +7,13 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-spring</artifactId>
-        <version>1.23.0-beta33-SNAPSHOT</version>
+        <version>1.26.0-beta36-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>langchain4j-spring-boot-starter</artifactId>
     <name>Spring Boot starter for LangChain4j</name>
+    <description>Spring Boot 3 starter for LangChain4j: declare AI Services as Spring beans with @AiService, wired with your model, chat memory, tool and content retriever beans</description>
 
     <dependencies>
 
@@ -70,6 +71,13 @@
             <version>${langchain4j.stable.version}</version>
             <classifier>tests</classifier>
             <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-test</artifactId>
+            <version>${langchain4j.beta.version}</version>
             <scope>test</scope>
         </dependency>
 
