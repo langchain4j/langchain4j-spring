@@ -6,12 +6,13 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-spring</artifactId>
-        <version>1.23.0-beta33-SNAPSHOT</version>
+        <version>1.26.0-beta36-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>langchain4j-spring-boot-tests</artifactId>
     <name>LangChain4j Spring Boot Tests</name>
+    <description>Shared tests for the LangChain4j embedding store starters on Spring Boot 3, used to build this project (not needed in applications)</description>
     <packaging>jar</packaging>
 
     <dependencies>
