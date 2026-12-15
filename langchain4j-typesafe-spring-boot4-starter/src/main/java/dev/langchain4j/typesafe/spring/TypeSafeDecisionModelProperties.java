@@ -6,6 +6,7 @@ import java.util.Map;
 public class TypeSafeDecisionModelProperties {
 
     String baseUrl;
+    String apiPath;
     String apiKey;
     String modelName;
     Duration timeout;
@@ -13,6 +14,7 @@ public class TypeSafeDecisionModelProperties {
     Boolean logRequests;
     Boolean logResponses;
     Map<String, String> customHeaders;
+    Map<String, Object> customParameters;
 
     public String getBaseUrl() {
         return baseUrl;
@@ -20,6 +22,14 @@ public class TypeSafeDecisionModelProperties {
 
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
+    }
+
+    public String getApiPath() {
+        return apiPath;
+    }
+
+    public void setApiPath(String apiPath) {
+        this.apiPath = apiPath;
     }
 
     public String getApiKey() {
@@ -76,5 +86,13 @@ public class TypeSafeDecisionModelProperties {
 
     public void setCustomHeaders(Map<String, String> customHeaders) {
         this.customHeaders = customHeaders;
+    }
+
+    public Map<String, Object> getCustomParameters() {
+        return customParameters;
+    }
+
+    public void setCustomParameters(Map<String, Object> customParameters) {
+        this.customParameters = customParameters;
     }
 }

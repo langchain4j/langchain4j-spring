@@ -1,14 +1,12 @@
 package dev.langchain4j.typesafe.spring;
 
 import dev.langchain4j.http.client.HttpClientBuilder;
-import dev.langchain4j.model.decision.DecisionModel;
 import dev.langchain4j.model.decision.listener.DecisionModelListener;
 import dev.langchain4j.model.typesafe.TypeSafeDecisionModel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -39,7 +37,6 @@ public class TypeSafeAutoConfiguration {
 
     @Bean
     @Conditional(TypeSafeDecisionModelCondition.class)
-    @ConditionalOnMissingBean(DecisionModel.class)
     TypeSafeDecisionModel typeSafeDecisionModel(
             TypeSafeProperties properties,
             ObjectProvider<HttpClientBuilder> httpClientBuilder,
@@ -48,6 +45,7 @@ public class TypeSafeAutoConfiguration {
 
         TypeSafeDecisionModel.TypeSafeDecisionModelBuilder builder = TypeSafeDecisionModel.builder()
                 .baseUrl(modelProperties.getBaseUrl())
+                .apiPath(modelProperties.getApiPath())
                 .apiKey(modelProperties.getApiKey())
                 .modelName(modelProperties.getModelName())
                 .timeout(modelProperties.getTimeout())
@@ -55,6 +53,7 @@ public class TypeSafeAutoConfiguration {
                 .logRequests(modelProperties.getLogRequests())
                 .logResponses(modelProperties.getLogResponses())
                 .customHeaders(modelProperties.getCustomHeaders())
+                .customParameters(modelProperties.getCustomParameters())
                 .listeners(listeners.orderedStream().toList());
 
         httpClientBuilder.ifAvailable(builder::httpClientBuilder);
