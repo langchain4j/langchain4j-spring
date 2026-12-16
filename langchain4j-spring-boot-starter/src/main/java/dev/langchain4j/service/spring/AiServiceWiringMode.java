@@ -8,6 +8,9 @@ public enum AiServiceWiringMode {
     /**
      * All LangChain4j components available in the application context are wired automatically into a given AI Service.
      * If there are multiple components of the same type, an exception is thrown.
+     * <p>
+     * A {@code ToolCallPolicy} and a {@code ToolCallApprover} are not wired automatically: they can make an invocation
+     * suspend, which only an AI Service built for it supports. Wire them with the {@link #EXPLICIT} mode.
      */
     AUTOMATIC,
 
