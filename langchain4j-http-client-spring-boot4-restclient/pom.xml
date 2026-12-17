@@ -64,7 +64,7 @@
             <!-- Wiremock is required by langchain4j-http-client / HttpClientTimeoutIT -->
             <groupId>org.wiremock.integrations</groupId>
             <artifactId>wiremock-spring-boot</artifactId>
-            <version>4.4.3</version>
+            <version>4.4.5</version>
             <scope>test</scope>
         </dependency>
 
