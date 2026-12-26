@@ -64,6 +64,37 @@ class AiServiceWithExplicitToolErrorHandlersTest {
         });
     }
 
+    @Test
+    void should_wire_hallucinated_tool_name_handler_by_bean_name() {
+
+        // given the LLM requested a tool that does not exist,
+        // and there are two HallucinatedToolNameHandler beans
+        MockChatModel chatModel = MockChatModel.thatResponds(
+                AiMessage.from(ToolExecutionRequest.builder()
+                        .id("1")
+                        .name("cancelOrder")
+                        .arguments("{\"arg0\": \"42\"}")
+                        .build()),
+                AiMessage.from("I cannot cancel orders."));
+
+        contextRunner(chatModel).run(context -> {
+
+            AiServiceWithExplicitToolErrorHandlers aiService =
+                    context.getBean(AiServiceWithExplicitToolErrorHandlers.class);
+
+            // when
+            aiService.chat("Cancel order 42");
+
+            // then the handler named in the annotation was wired, not the other one
+            assertThat(chatModel.requests().get(1).messages())
+                    .filteredOn(ToolExecutionResultMessage.class::isInstance)
+                    .map(ToolExecutionResultMessage.class::cast)
+                    .map(ToolExecutionResultMessage::text)
+                    .containsExactly("There is no tool called cancelOrder.");
+            assertThat(chatModel.requests().get(1).messages().toString()).doesNotContain(NOT_WIRED);
+        });
+    }
+
     private static MockChatModel chatModelRequesting(String toolArguments) {
         return MockChatModel.thatResponds(
                 AiMessage.from(ToolExecutionRequest.builder()

@@ -9,7 +9,8 @@ import static dev.langchain4j.service.spring.AiServiceWiringMode.EXPLICIT;
         chatModel = "chatModel",
         tools = "tools",
         toolExecutionErrorHandler = "${my.tool-execution-error-handler.name}",
-        toolArgumentsErrorHandler = "${my.tool-arguments-error-handler.name}")
+        toolArgumentsErrorHandler = "${my.tool-arguments-error-handler.name}",
+        hallucinatedToolNameStrategy = "${my.hallucinated-tool-name-handler.name}")
 interface AiServiceWithPlaceholderToolErrorHandlers {
 
     String chat(String userMessage);

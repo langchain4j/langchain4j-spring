@@ -1,6 +1,8 @@
 package dev.langchain4j.service.spring.mode.automatic.withToolErrorHandlers;
 
 import dev.langchain4j.agent.tool.Tool;
+import dev.langchain4j.data.message.ToolExecutionResultMessage;
+import dev.langchain4j.service.tool.HallucinatedToolNameHandler;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolErrorHandlerResult;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
@@ -29,6 +31,12 @@ class AiServiceWithToolErrorHandlersApplication {
     @Bean
     ToolArgumentsErrorHandler toolArgumentsErrorHandler() {
         return (error, errorContext) -> ToolErrorHandlerResult.text("The order ID could not be read.");
+    }
+
+    @Bean
+    HallucinatedToolNameHandler hallucinatedToolNameHandler() {
+        return request -> ToolExecutionResultMessage.from(
+                request, "There is no tool called " + request.name() + ".");
     }
 
     public static void main(String[] args) {

@@ -15,6 +15,7 @@ import java.util.List;
 
 import static dev.langchain4j.service.spring.mode.explicit.placeholderToolErrorHandlers.AiServiceWithPlaceholderToolErrorHandlersApplication.CONFIGURED_ARGUMENTS_ERROR_HANDLER_BEAN_NAME;
 import static dev.langchain4j.service.spring.mode.explicit.placeholderToolErrorHandlers.AiServiceWithPlaceholderToolErrorHandlersApplication.CONFIGURED_EXECUTION_ERROR_HANDLER_BEAN_NAME;
+import static dev.langchain4j.service.spring.mode.explicit.placeholderToolErrorHandlers.AiServiceWithPlaceholderToolErrorHandlersApplication.CONFIGURED_HALLUCINATED_TOOL_NAME_HANDLER_BEAN_NAME;
 import static dev.langchain4j.service.spring.mode.explicit.placeholderToolErrorHandlers.AiServiceWithPlaceholderToolErrorHandlersApplication.NOT_WIRED;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -56,6 +57,32 @@ class AiServiceWithPlaceholderToolErrorHandlersTest {
 
             // then the handler named by the property was wired, not the other one
             assertThat(toolResults(chatModel)).containsExactly("The order ID could not be read.");
+        });
+    }
+
+    @Test
+    void should_resolve_hallucinated_tool_name_handler_from_placeholder() {
+
+        // given the LLM requested a tool that does not exist,
+        // and there are two HallucinatedToolNameHandler beans
+        MockChatModel chatModel = MockChatModel.thatResponds(
+                AiMessage.from(ToolExecutionRequest.builder()
+                        .id("1")
+                        .name("cancelOrder")
+                        .arguments("{\"arg0\": \"42\"}")
+                        .build()),
+                AiMessage.from("I cannot cancel orders."));
+
+        contextRunner(chatModel).run(context -> {
+
+            AiServiceWithPlaceholderToolErrorHandlers aiService =
+                    context.getBean(AiServiceWithPlaceholderToolErrorHandlers.class);
+
+            // when
+            aiService.chat("Cancel order 42");
+
+            // then the handler named by the property was wired, not the other one
+            assertThat(toolResults(chatModel)).containsExactly("There is no tool called cancelOrder.");
         });
     }
 
@@ -103,6 +130,7 @@ class AiServiceWithPlaceholderToolErrorHandlersTest {
                 .withUserConfiguration(AiServiceWithPlaceholderToolErrorHandlersApplication.class)
                 .withPropertyValues(
                         "my.tool-execution-error-handler.name=" + CONFIGURED_EXECUTION_ERROR_HANDLER_BEAN_NAME,
-                        "my.tool-arguments-error-handler.name=" + CONFIGURED_ARGUMENTS_ERROR_HANDLER_BEAN_NAME);
+                        "my.tool-arguments-error-handler.name=" + CONFIGURED_ARGUMENTS_ERROR_HANDLER_BEAN_NAME,
+                        "my.hallucinated-tool-name-handler.name=" + CONFIGURED_HALLUCINATED_TOOL_NAME_HANDLER_BEAN_NAME);
     }
 }

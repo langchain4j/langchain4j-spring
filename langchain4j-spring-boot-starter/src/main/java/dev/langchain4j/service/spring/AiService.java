@@ -11,6 +11,7 @@ import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.Result;
+import dev.langchain4j.service.tool.HallucinatedToolNameHandler;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolProvider;
@@ -38,6 +39,7 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
  * - {@link ToolProvider}
  * - {@link ToolExecutionErrorHandler}
  * - {@link ToolArgumentsErrorHandler}
+ * - {@link HallucinatedToolNameHandler}
  * - All beans containing methods annotated with {@code @}{@link Tool}
  * </pre>
  * You can also explicitly specify which components (beans) should be wired into this AI Service
@@ -54,6 +56,7 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
  * - {@link #toolProvider()}
  * - {@link #toolExecutionErrorHandler()}
  * - {@link #toolArgumentsErrorHandler()}
+ * - {@link #hallucinatedToolNameStrategy()}
  * - {@link #toolCallPolicy()}
  * - {@link #toolCallApprover()}
  * - {@link #tools()}
@@ -156,6 +159,13 @@ public @interface AiService {
      * that should be used by this AI Service.
      */
     String toolArgumentsErrorHandler() default "";
+
+    /**
+     * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
+     * this attribute specifies the name of a {@link HallucinatedToolNameHandler} bean (or a property placeholder)
+     * that should be used by this AI Service.
+     */
+    String hallucinatedToolNameStrategy() default "";
 
     /**
      * When the {@link #wiringMode()} is set to {@link AiServiceWiringMode#EXPLICIT},
