@@ -18,6 +18,8 @@ import dev.langchain4j.service.tool.policy.ToolCallApprover;
 import dev.langchain4j.service.tool.policy.ToolCallPolicy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.FactoryBean;
 
 import java.lang.reflect.Method;
@@ -30,7 +32,7 @@ import static dev.langchain4j.internal.Utils.isNullOrEmpty;
 import static org.springframework.aop.framework.AopProxyUtils.ultimateTargetClass;
 import static org.springframework.aop.support.AopUtils.isAopProxy;
 
-class AiServiceFactory implements FactoryBean<Object> {
+class AiServiceFactory implements FactoryBean<Object>, BeanFactoryAware {
 
     private static final Logger log = LoggerFactory.getLogger(AiServiceFactory.class);
 
@@ -48,6 +50,7 @@ class AiServiceFactory implements FactoryBean<Object> {
     private ToolArgumentsErrorHandler toolArgumentsErrorHandler;
     private ToolCallPolicy toolCallPolicy;
     private ToolCallApprover toolCallApprover;
+    private BeanFactory beanFactory;
 
     public AiServiceFactory(Class<Object> aiServiceClass) {
         this.aiServiceClass = aiServiceClass;
@@ -166,7 +169,14 @@ class AiServiceFactory implements FactoryBean<Object> {
             builder = builder.toolCallApprover(toolCallApprover);
         }
 
+        builder = builder.guardrailClassInstanceFactory(new BeanFactoryClassInstanceFactory(beanFactory));
+
         return builder.build();
+    }
+
+    @Override
+    public void setBeanFactory(BeanFactory beanFactory) {
+        this.beanFactory = beanFactory;
     }
 
     @Override
