@@ -12,6 +12,7 @@ import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.IllegalConfigurationException;
 import dev.langchain4j.service.spring.event.AiServiceRegisteredEvent;
+import dev.langchain4j.service.tool.HallucinatedToolNameHandler;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolProvider;
@@ -65,6 +66,7 @@ public class AiServicesAutoConfig implements ApplicationEventPublisherAware {
             String[] toolProviders = beanFactory.getBeanNamesForType(ToolProvider.class);
             String[] toolExecutionErrorHandlers = beanFactory.getBeanNamesForType(ToolExecutionErrorHandler.class);
             String[] toolArgumentsErrorHandlers = beanFactory.getBeanNamesForType(ToolArgumentsErrorHandler.class);
+            String[] hallucinatedToolNameHandlers = beanFactory.getBeanNamesForType(HallucinatedToolNameHandler.class);
 
             Set<String> toolBeanNames = new HashSet<>();
             List<ToolSpecification> toolSpecifications = new ArrayList<>();
@@ -239,6 +241,18 @@ public class AiServicesAutoConfig implements ApplicationEventPublisherAware {
                         toolArgumentsErrorHandlers,
                         "toolArgumentsErrorHandler",
                         "toolArgumentsErrorHandler",
+                        propertyValues
+                );
+
+                addBeanReference(
+                        beanFactory,
+                        aiServiceClass,
+                        HallucinatedToolNameHandler.class,
+                        aiServiceAnnotation,
+                        aiServiceAnnotation.hallucinatedToolNameStrategy(),
+                        hallucinatedToolNameHandlers,
+                        "hallucinatedToolNameStrategy",
+                        "hallucinatedToolNameStrategy",
                         propertyValues
                 );
 

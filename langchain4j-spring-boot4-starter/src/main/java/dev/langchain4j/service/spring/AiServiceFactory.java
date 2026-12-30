@@ -11,6 +11,7 @@ import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.tool.AiServiceTool;
 import dev.langchain4j.service.tool.DefaultToolExecutor;
+import dev.langchain4j.service.tool.HallucinatedToolNameHandler;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolProvider;
@@ -46,6 +47,7 @@ class AiServiceFactory implements FactoryBean<Object> {
     private ToolProvider toolProvider;
     private ToolExecutionErrorHandler toolExecutionErrorHandler;
     private ToolArgumentsErrorHandler toolArgumentsErrorHandler;
+    private HallucinatedToolNameHandler hallucinatedToolNameStrategy;
     private ToolCallPolicy toolCallPolicy;
     private ToolCallApprover toolCallApprover;
 
@@ -95,6 +97,10 @@ class AiServiceFactory implements FactoryBean<Object> {
 
     public void setToolArgumentsErrorHandler(ToolArgumentsErrorHandler toolArgumentsErrorHandler) {
         this.toolArgumentsErrorHandler = toolArgumentsErrorHandler;
+    }
+
+    public void setHallucinatedToolNameStrategy(HallucinatedToolNameHandler hallucinatedToolNameStrategy) {
+        this.hallucinatedToolNameStrategy = hallucinatedToolNameStrategy;
     }
 
     public void setToolCallPolicy(ToolCallPolicy toolCallPolicy) {
@@ -156,6 +162,10 @@ class AiServiceFactory implements FactoryBean<Object> {
 
         if (toolArgumentsErrorHandler != null) {
             builder = builder.toolArgumentsErrorHandler(toolArgumentsErrorHandler);
+        }
+
+        if (hallucinatedToolNameStrategy != null) {
+            builder = builder.hallucinatedToolNameStrategy(hallucinatedToolNameStrategy);
         }
 
         if (toolCallPolicy != null) {
