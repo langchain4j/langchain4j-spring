@@ -7,7 +7,7 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-spring</artifactId>
-        <version>1.26.0-beta36-SNAPSHOT</version>
+        <version>1.27.0-beta37-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>langchain4j-http-client-spring-boot4-restclient</artifactId>
@@ -64,7 +64,7 @@
             <!-- Wiremock is required by langchain4j-http-client / HttpClientTimeoutIT -->
             <groupId>org.wiremock.integrations</groupId>
             <artifactId>wiremock-spring-boot</artifactId>
-            <version>4.4.5</version>
+            <version>4.4.7</version>
             <scope>test</scope>
         </dependency>
 
